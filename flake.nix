@@ -9,16 +9,24 @@
     # cl-nix-forge builds ASDF systems and derives the package, test check,
     # development shell, formatter, and documentation outputs from one call.
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.5.0";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Sibling inputs keep their own pinned cl-nix-forge: their released flakes
+    # still pass cl-nix-forge's pre-v0.8.0 docs arguments, which v0.8.0 rejects.
 
     # Tests only. Keeping cl-weave out of lispDependencies means a consumer of
     # the library does not fetch the test framework.
     cl-weave = {
       url = "github:nerima-lisp/cl-weave/v1.3.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -35,7 +43,6 @@
       url = "github:nerima-lisp/cl-concurrent-kit/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-date-kit.follows = "cl-date-kit";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -49,7 +56,6 @@
     cl-date-kit = {
       url = "github:nerima-lisp/cl-date-kit/v1.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -64,7 +70,6 @@
     cl-observability-kit = {
       url = "github:nerima-lisp/cl-observability-kit/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.cl-concurrent-kit.follows = "cl-concurrent-kit";
       inputs.cl-date-kit.follows = "cl-date-kit";
       inputs.cl-weave.follows = "cl-weave";
@@ -82,6 +87,7 @@
       self,
       nixpkgs,
       cl-nix-forge,
+      orgsite,
       cl-weave,
       cl-concurrent-kit,
       cl-date-kit,
@@ -137,6 +143,7 @@
       asd = ./cl-resilience-kit.asd;
       root = ./.;
       docs.root = ./docs;
+      docs.orgsite = orgsite;
       timeoutSeconds = testTimeoutSeconds;
       killAfterSeconds = terminationGraceSeconds;
 

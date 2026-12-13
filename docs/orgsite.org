@@ -1,0 +1,18 @@
+#+TITLE: cl-resilience-kit
+#+DESCRIPTION: Composable resilience primitives for Common Lisp on top of Nerima Lisp packages
+#+SITE_URL: https://nerima-lisp.github.io/cl-resilience-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-resilience-kit
+
+- [[file:src/index.org][Home]]
+- [[file:src/getting-started.org][Getting Started]]
+- Guide
+  - [[file:src/guide/core-concepts.org][Core Concepts]]
+  - [[file:src/guide/dataflow.org][Dataflow Integration]]
+  - [[file:src/guide/observability.org][Observability]]
+  - [[file:src/guide/recipes.org][Recipes]]
+- Reference
+  - [[file:src/reference/api.org][API]]
+  - [[file:src/reference/architecture.org][Architecture]]
+  - [[file:src/reference/runtime-contracts.org][Runtime Contracts]]
+- Project
+  - [[file:src/project/development.org][Development]]

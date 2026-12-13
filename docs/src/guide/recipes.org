@@ -1,14 +1,10 @@
-# Recipes
+#+TITLE: Recipes
+The examples below show the intended boundaries. Application functions such as =fetch-order= are placeholders; classify their failures using conditions and results defined by the application.
 
-The examples below show the intended boundaries. Application functions such as
-`fetch-order` are placeholders; classify their failures using conditions and
-results defined by the application.
-
-## Classify retryable failures
-
+* Classify retryable failures
 Keep the retry decision next to the policy and make retry safety explicit:
 
-```common-lisp
+#+begin_src common-lisp
 (in-package #:resilience-kit)
 
 (define-condition temporary-storage-error (error) ())
@@ -29,18 +25,14 @@ Keep the retry decision next to the policy and make retry safety explicit:
    policy
    (lambda ()
      (fetch-order :id 42))))
-```
+#+end_src
 
-If the operation is not safe to repeat, leave `:retry-safe-p` false and
-handle the failure at the operation boundary instead.
+If the operation is not safe to repeat, leave =:retry-safe-p= false and handle the failure at the operation boundary instead.
 
-## Compose controls around one operation
+* Compose controls around one operation
+=call-with-resilience= accepts the controls that should describe one logical operation. The example uses a local breaker, a no-queue bulkhead, and a token-bucket limiter:
 
-`call-with-resilience` accepts the controls that should describe one logical
-operation. The example uses a local breaker, a no-queue bulkhead, and a
-token-bucket limiter:
-
-```common-lisp
+#+begin_src common-lisp
 (let ((policy (make-retry-policy
                :max-attempts 3
                :retry-safe-p t
@@ -64,18 +56,14 @@ token-bucket limiter:
    :rate-limit-wait-p t
    :overall-timeout 2d0
    :operation :fetch-order))
-```
+#+end_src
 
-The classifier should return true only for failures that are safe to retry.
-For queued admission, use
-`make-queued-bulkhead` and set `:bulkhead-timeout` at the composition boundary.
+The classifier should return true only for failures that are safe to retry. For queued admission, use =make-queued-bulkhead= and set =:bulkhead-timeout= at the composition boundary.
 
-## Add a distributed state boundary
+* Add a distributed state boundary
+The memory stores are useful for a single process and tests. A multi-process deployment should implement the same store protocols with a shared backend:
 
-The memory stores are useful for a single process and tests. A multi-process
-deployment should implement the same store protocols with a shared backend:
-
-```common-lisp
+#+begin_src common-lisp
 (let* ((state-store (make-memory-state-store))
        (lease-store (make-memory-lease-store))
        (breaker
@@ -89,19 +77,14 @@ deployment should implement the same store protocols with a shared backend:
    breaker
    (lambda () (fetch-order :id 42))
    :operation :fetch-order))
-```
+#+end_src
 
-Replace the memory implementations with a shared `resilience-state-store`
-and, when probe or ownership fencing is needed, a shared
-`resilience-lease-store`. Compare-and-swap is the correctness boundary; a
-plain read/write adapter is not equivalent.
+Replace the memory implementations with a shared =resilience-state-store= and, when probe or ownership fencing is needed, a shared =resilience-lease-store=. Compare-and-swap is the correctness boundary; a plain read/write adapter is not equivalent.
 
-## Observe without changing operation control flow
+* Observe without changing operation control flow
+Metrics and observers can be combined with an event handler. Observer failures are isolated by the library:
 
-Metrics and observers can be combined with an event handler. Observer failures
-are isolated by the library:
-
-```common-lisp
+#+begin_src common-lisp
 (let ((metrics (make-resilience-metrics :name "orders"))
       (observer
         (make-resilience-observer
@@ -112,17 +95,14 @@ are isolated by the library:
    :metrics metrics
    :observer observer
    :operation :fetch-order))
-```
+#+end_src
 
-Use stable operation names for low-cardinality metrics. For a custom event
-pipeline, pass `:event-handler` directly or use
-`(resilience-metrics-handler metrics)` as a handler.
+Use stable operation names for low-cardinality metrics. For a custom event pipeline, pass =:event-handler= directly or use =(resilience-metrics-handler metrics)= as a handler.
 
-## Carry context and cancellation
-
+* Carry context and cancellation
 Context is transport-neutral and can carry correlation or idempotency data:
 
-```common-lisp
+#+begin_src common-lisp
 (with-resilience-context
     (:operation :fetch-order
      :correlation-id "request-42"
@@ -130,18 +110,14 @@ Context is transport-neutral and can carry correlation or idempotency data:
   (call-with-resilience
    (lambda () (fetch-order :id 42))
    :cancellation-token token))
-```
+#+end_src
 
-Create `token` with `make-cancellation-token`, optionally passing a parent
-token. Operations observe cancellation cooperatively through the composed
-boundaries.
+Create =token= with =make-cancellation-token=, optionally passing a parent token. Operations observe cancellation cooperatively through the composed boundaries.
 
-## Drain before shutdown
+* Drain before shutdown
+Use a lifecycle boundary to reject new work, wait for active work, and then stop:
 
-Use a lifecycle boundary to reject new work, wait for active work, and then
-stop:
-
-```common-lisp
+#+begin_src common-lisp
 (let ((lifecycle (make-resilience-lifecycle :name "orders")))
   (call-with-resilience
    (lambda () (fetch-order :id 42))
@@ -150,18 +126,14 @@ stop:
   (begin-resilience-drain lifecycle)
   (await-resilience-drained lifecycle :timeout 5d0)
   (stop-resilience-lifecycle lifecycle :timeout 1d0))
-```
+#+end_src
 
-Register independent checks with `make-health-registry`; `health-report`
-returns a plist for each check with `:status` of `:healthy` or `:unhealthy`.
+Register independent checks with =make-health-registry=; =health-report= returns a plist for each check with =:status= of =:healthy= or =:unhealthy=.
 
-## Hedge or coalesce only safe work
+* Hedge or coalesce only safe work
+Hedging may start more than one operation, and coalescing shares one result among callers. Protect the operation with a safety declaration or an idempotency identity:
 
-Hedging may start more than one operation, and coalescing shares one result
-among callers. Protect the operation with a safety declaration or an
-idempotency identity:
-
-```common-lisp
+#+begin_src common-lisp
 (with-hedging
     (:executor executor
      :hedge-after 0.05d0
@@ -176,7 +148,6 @@ idempotency identity:
      :idempotency-fingerprint "orders-v1"
      :operation :fetch-order)
   (fetch-order))
-```
+#+end_src
 
-Hedging does not forcefully cancel loser work. Request coalescing is
-process-local, requires a key, and rejects conflicting fingerprints.
+Hedging does not forcefully cancel loser work. Request coalescing is process-local, requires a key, and rejects conflicting fingerprints.

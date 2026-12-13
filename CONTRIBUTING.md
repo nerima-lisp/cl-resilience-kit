@@ -25,7 +25,7 @@ From the repository root:
 ```sh
 nix run .#test              # run the test suite (hangs on macOS/aarch64, see below)
 nix build .#coverage         # build the coverage report
-nix build .#docs             # build the MkDocs documentation site
+nix build .#docs             # build the orgsite documentation site
 nix flake check              # run every check: build, tests, coverage, paredit lint
 nix fmt                      # format the tree
 paredit inspect lint src t --fail-on error   # structural lint only
