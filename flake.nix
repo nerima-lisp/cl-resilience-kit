@@ -25,7 +25,7 @@
     # Tests only. Keeping cl-weave out of lispDependencies means a consumer of
     # the library does not fetch the test framework.
     cl-weave = {
-      url = "github:nerima-lisp/cl-weave/v1.3.0";
+      url = "github:nerima-lisp/cl-weave/v1.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
@@ -33,7 +33,7 @@
     # Keep the structural editing/lint tool pinned to a release tag so
     # `nix develop` and `nix flake check` do not silently drift on update.
     paredit-cli = {
-      url = "github:nerima-lisp/paredit-cli/v1.6.0";
+      url = "github:nerima-lisp/paredit-cli/v1.7.5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -54,7 +54,7 @@
     # cl-concurrent-kit's flake exposes cl-date-kit as a real input. Follow the
     # same node here so the dependency graph has one date-kit version.
     cl-date-kit = {
-      url = "github:nerima-lisp/cl-date-kit/v1.0.0";
+      url = "github:nerima-lisp/cl-date-kit/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
@@ -63,12 +63,12 @@
     # source trees here, which avoids requiring an upstream per-system package
     # output on aarch64-darwin.
     cl-prolog-kit = {
-      url = "github:nerima-lisp/cl-prolog-kit/v1.5.0";
+      url = "github:nerima-lisp/cl-prolog-kit/v1.7.0";
       flake = false;
     };
 
     cl-observability-kit = {
-      url = "github:nerima-lisp/cl-observability-kit/v0.1.0";
+      url = "github:nerima-lisp/cl-observability-kit/v1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-concurrent-kit.follows = "cl-concurrent-kit";
       inputs.cl-date-kit.follows = "cl-date-kit";

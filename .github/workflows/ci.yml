@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  flake-check:
+  check:
     name: nix flake check (${{ matrix.system }})
     runs-on: ${{ matrix.os }}
     # CI covers x86_64-linux only. flake.nix also declares aarch64-darwin, but

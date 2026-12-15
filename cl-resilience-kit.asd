@@ -69,7 +69,7 @@
                (:file "composition-runtime-dispatch")
                (:file "composition")
                (:file "composition-macros"))
-  :in-order-to ((test-op (test-op "cl-resilience-kit/all-test"))))
+  :in-order-to ((test-op (test-op "cl-resilience-kit/test") (test-op "cl-resilience-kit/all-test"))))
 
 (asdf:defsystem "cl-resilience-kit/observability"
   :description "Direct cl-observability-kit metrics for resilience events."
